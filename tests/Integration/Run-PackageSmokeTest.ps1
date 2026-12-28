@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$PackageDirectory,
+    [string]$RuntimeRoot = $env:DOTNET_ROOT,
     [switch]$IgnoreFailedSources
 )
 
@@ -97,7 +98,17 @@ public static class Program
         throw 'The clean consumer build failed.'
     }
 
-    $output = & dotnet run --project $consumerProject --configuration Release --no-build --no-restore
+    $consumerDll = Join-Path $consumerRoot 'bin\Release\netcoreapp2.1\Consumer.dll'
+    if ([String]::IsNullOrWhiteSpace($RuntimeRoot)) {
+        throw 'RuntimeRoot must point to the installed .NET Core 2.1 runtime.'
+    }
+
+    $runtimeDotnet = Join-Path $RuntimeRoot 'dotnet.exe'
+    if (-not (Test-Path -LiteralPath $runtimeDotnet)) {
+        throw "The .NET Core 2.1 runtime host was not found at '$runtimeDotnet'."
+    }
+
+    $output = & $runtimeDotnet $consumerDll
     if ($LASTEXITCODE -ne 0 -or $output -notmatch 'Package consumer smoke test passed') {
         throw 'The clean consumer execution failed.'
     }

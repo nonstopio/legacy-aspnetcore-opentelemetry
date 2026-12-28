@@ -93,17 +93,17 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
+          $legacyRuntimeRoot = Join-Path $env:RUNNER_TEMP 'dotnet-2.1'
           Invoke-WebRequest https://raw.githubusercontent.com/dotnet/install-scripts/1dcf16184e58f1d4f8bbb0f9d34b85f0c439ecdd/src/dotnet-install.ps1 -OutFile $installer
-          & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir (Join-Path $env:RUNNER_TEMP 'dotnet-2.1') -NoPath
-          "DOTNET_ROOT=$(Join-Path $env:RUNNER_TEMP 'dotnet-2.1')" | Out-File -FilePath $env:GITHUB_ENV -Append
+          & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir $legacyRuntimeRoot -NoPath
 
       - name: Run legacy runtime smoke test
         shell: pwsh
-        run: ./tests/Integration/Run-LegacyRuntimeSmokeTest.ps1
+        run: ./tests/Integration/Run-LegacyRuntimeSmokeTest.ps1 -RuntimeRoot (Join-Path $env:RUNNER_TEMP 'dotnet-2.1')
 
       - name: Run clean package consumer smoke test
         shell: pwsh
-        run: ./tests/Integration/Run-PackageSmokeTest.ps1
+        run: ./tests/Integration/Run-PackageSmokeTest.ps1 -RuntimeRoot (Join-Path $env:RUNNER_TEMP 'dotnet-2.1')
 
       - name: Extract release notes
         shell: pwsh
