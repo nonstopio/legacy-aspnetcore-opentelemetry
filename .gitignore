@@ -66,3 +66,4 @@ secrets.json
 
 # Local tool state
 .config/dotnet-tools.json.user
+coverage-report/
