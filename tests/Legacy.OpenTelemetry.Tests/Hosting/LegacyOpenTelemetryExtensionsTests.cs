@@ -1,10 +1,6 @@
 namespace Legacy.OpenTelemetry.AspNetCore.Tests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Threading;
+    using global::OpenTelemetry.Trace;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -13,7 +9,10 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using global::OpenTelemetry.Trace;
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading;
     using Xunit;
 
     public sealed class LegacyOpenTelemetryExtensionsTests

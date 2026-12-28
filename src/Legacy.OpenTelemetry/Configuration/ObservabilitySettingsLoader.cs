@@ -1,8 +1,8 @@
 namespace Legacy.OpenTelemetry
 {
+    using Microsoft.Extensions.Configuration;
     using System.Collections.Generic;
     using System.Globalization;
-    using Microsoft.Extensions.Configuration;
 
     internal sealed class ObservabilitySettingsLoadResult
     {

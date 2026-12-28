@@ -1,20 +1,20 @@
 namespace Legacy.OpenTelemetry.Exporter.Tests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.Text;
-    using System.Net;
-    using System.Net.Http;
-    using System.Linq;
-    using System.Text.Json;
-    using System.Reflection;
-    using System.Collections.Concurrent;
-    using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
     using global::OpenTelemetry;
     using global::OpenTelemetry.Trace;
     using Legacy.OpenTelemetry.Tests.Infrastructure;
+    using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Reflection;
+    using System.Text;
+    using System.Text.Json;
+    using System.Threading.Tasks;
     using Xunit;
 
     public sealed class OtlpHttpTraceExporterTests

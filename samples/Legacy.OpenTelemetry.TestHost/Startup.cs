@@ -1,6 +1,5 @@
 namespace Legacy.OpenTelemetry.TestHost
 {
-    using System;
     using Legacy.OpenTelemetry;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

@@ -1,7 +1,7 @@
 namespace Legacy.OpenTelemetry.Core.Tests
 {
-    using Xunit;
     using System;
+    using Xunit;
 
     public sealed class OtlpConfigurationTests
     {

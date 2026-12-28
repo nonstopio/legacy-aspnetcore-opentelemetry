@@ -1,9 +1,9 @@
 namespace Legacy.OpenTelemetry
 {
-    using System;
     using Microsoft.Extensions.Configuration;
     using Serilog;
     using Serilog.Sinks.PeriodicBatching;
+    using System;
 
     public static class LegacyOpenTelemetrySerilogExtensions
     {

@@ -1,5 +1,11 @@
 namespace Legacy.OpenTelemetry
 {
+    using global::OpenTelemetry;
+    using Microsoft.Extensions.Configuration;
+    using Polly;
+    using Serilog.Debugging;
+    using Serilog.Events;
+    using Serilog.Sinks.PeriodicBatching;
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
@@ -12,12 +18,6 @@ namespace Legacy.OpenTelemetry
     using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
-    using global::OpenTelemetry;
-    using Polly;
-    using Serilog.Debugging;
-    using Serilog.Events;
-    using Serilog.Sinks.PeriodicBatching;
 
     // Vendor-agnostic OTLP/HTTP JSON log sink.
     // Sends logs directly using an injected HttpClient.

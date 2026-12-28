@@ -1,6 +1,5 @@
 namespace Legacy.OpenTelemetry.Core.Tests
 {
-    using System.Linq;
     using Xunit;
 
     public sealed class ObservabilitySettingsValidatorTests

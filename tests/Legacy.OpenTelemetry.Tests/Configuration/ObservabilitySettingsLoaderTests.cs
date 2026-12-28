@@ -1,7 +1,7 @@
 namespace Legacy.OpenTelemetry.Core.Tests
 {
-    using System.Collections.Generic;
     using Microsoft.Extensions.Configuration;
+    using System.Collections.Generic;
     using Xunit;
 
     public sealed class ObservabilitySettingsLoaderTests

@@ -1,10 +1,10 @@
 namespace Legacy.OpenTelemetry.AspNetCore.Tests
 {
-    using System;
-    using System.IO;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
+    using System;
+    using System.IO;
     using Xunit;
 
     public sealed class LegacyOpenTelemetryBootstrapTests

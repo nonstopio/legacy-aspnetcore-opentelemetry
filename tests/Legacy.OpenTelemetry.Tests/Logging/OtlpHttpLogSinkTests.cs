@@ -1,21 +1,21 @@
 namespace Legacy.OpenTelemetry.Serilog.Tests
 {
+    using global::Serilog.Events;
+    using global::Serilog.Parsing;
+    using Legacy.OpenTelemetry.Tests.Infrastructure;
+    using Microsoft.Extensions.Configuration;
     using System;
+    using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Globalization;
     using System.IO;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
-    using System.Linq;
+    using System.Reflection;
     using System.Text;
     using System.Text.Json;
-    using System.Reflection;
-    using System.Collections.Concurrent;
     using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
-    using Legacy.OpenTelemetry.Tests.Infrastructure;
-    using global::Serilog.Events;
-    using global::Serilog.Parsing;
     using Xunit;
 
     public sealed class OtlpHttpLogSinkTests

@@ -1,5 +1,9 @@
 namespace Legacy.OpenTelemetry
 {
+    using global::OpenTelemetry;
+    using global::OpenTelemetry.Trace;
+    using Microsoft.Extensions.Configuration;
+    using Polly;
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
@@ -11,13 +15,9 @@ namespace Legacy.OpenTelemetry
     using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
-    using global::OpenTelemetry;
-    using global::OpenTelemetry.Trace;
-    using Polly;
 
     // Vendor-agnostic OTLP/HTTP JSON trace exporter with a custom JSON payload.
-    
+
     // The host uses IHttpClientFactory so handlers can rotate and refresh DNS. The original
     // constructor remains available for package consumers and owns its long-lived client.
     public class OtlpHttpTraceExporter : BaseExporter<Activity>

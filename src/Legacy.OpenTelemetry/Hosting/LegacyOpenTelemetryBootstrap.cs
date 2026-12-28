@@ -1,8 +1,8 @@
 namespace Legacy.OpenTelemetry
 {
-    using System;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
+    using System;
 
     public sealed class LegacyOpenTelemetryBootstrap
     {
