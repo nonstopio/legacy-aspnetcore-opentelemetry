@@ -47,7 +47,7 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - name: Restore
-        run: dotnet restore Legacy.OpenTelemetry.sln
+        run: dotnet restore Legacy.OpenTelemetry.sln --locked-mode
 
       - name: Audit transitive dependencies
         shell: pwsh
@@ -93,7 +93,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
-          Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile $installer
+          Invoke-WebRequest https://raw.githubusercontent.com/dotnet/install-scripts/1dcf16184e58f1d4f8bbb0f9d34b85f0c439ecdd/src/dotnet-install.ps1 -OutFile $installer
           & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir (Join-Path $env:RUNNER_TEMP 'dotnet-2.1') -NoPath
           "DOTNET_ROOT=$(Join-Path $env:RUNNER_TEMP 'dotnet-2.1')" | Out-File -FilePath $env:GITHUB_ENV -Append
 
@@ -110,8 +110,10 @@ jobs:
         run: |
           $version = '${{ steps.version.outputs.version }}'
           $lines = @(Get-Content -LiteralPath CHANGELOG.md)
+          $header = "## [$version]"
           $start = 0
-          while ($start -lt $lines.Count -and $lines[$start] -notlike "## [$version]*") {
+          while ($start -lt $lines.Count -and
+                 -not $lines[$start].StartsWith($header, [StringComparison]::Ordinal)) {
             $start++
           }
           if ($start -ge $lines.Count) {
