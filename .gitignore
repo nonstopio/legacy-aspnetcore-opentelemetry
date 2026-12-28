@@ -1,0 +1,68 @@
+# Build output
+**/[Bb]in/
+**/[Oo]bj/
+artifacts/
+
+# Test results and coverage
+TestResults/
+**/TestResults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# NuGet packages and generated package artifacts
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Visual Studio Code
+.vscode/
+
+# JetBrains IDEs
+.idea/
+*.sln.iml
+
+# ReSharper
+_ReSharper*/
+*.DotSettings.user
+
+# NCrunch
+_NCrunch_*/
+.*crunch*.local.xml
+nCrunchTemp_*/
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+~$*
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+
+# Local tool state
+.config/dotnet-tools.json.user

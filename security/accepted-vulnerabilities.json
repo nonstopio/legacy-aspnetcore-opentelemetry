@@ -1,0 +1,20 @@
+{
+  "policy": "These advisories are accepted only because this package preserves ASP.NET Core 2.1 compatibility. New advisories must fail CI until reviewed and added deliberately.",
+  "advisories": [
+    "GHSA-23cv-jh4v-vffm",
+    "GHSA-2xjx-v99w-gqf3",
+    "GHSA-3gp9-h8hw-pxpw",
+    "GHSA-3w5p-jhp5-c29q",
+    "GHSA-5633-f33j-c6f7",
+    "GHSA-655q-9gvg-q4cm",
+    "GHSA-6px8-22w5-w334",
+    "GHSA-f8qx-mjcq-wfgx",
+    "GHSA-g5vf-38cp-4px9",
+    "GHSA-hxrm-9w7p-39cc",
+    "GHSA-j378-6mmw-hqfr",
+    "GHSA-prrf-397v-83xh",
+    "GHSA-vgwq-hfqc-58wv",
+    "GHSA-vh2m-22xx-q94f",
+    "GHSA-x5qj-9vmx-7g6g"
+  ]
+}

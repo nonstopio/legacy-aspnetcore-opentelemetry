@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.408
+
+      - name: Restore
+        run: dotnet restore Legacy.OpenTelemetry.sln
+
+      - name: Audit transitive dependencies
+        shell: pwsh
+        run: ./tests/Integration/Run-DependencyAudit.ps1
+
+      - name: Build
+        run: dotnet build Legacy.OpenTelemetry.sln --configuration Release --no-restore
+
+      - name: Test with coverage
+        run: dotnet test Legacy.OpenTelemetry.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage
+
+      - name: Install coverage report generator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.8
+
+      - name: Generate coverage report and enforce threshold
+        shell: pwsh
+        run: |
+          reportgenerator `
+            -reports:"artifacts/coverage/**/coverage.cobertura.xml" `
+            -targetdir:"artifacts/coverage-report" `
+            -reporttypes:"Html;Cobertura"
+
+          $coverageFile = Get-ChildItem artifacts/coverage -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1
+          if ($null -eq $coverageFile) {
+            throw 'Coverage file was not generated.'
+          }
+
+          [xml]$coverage = Get-Content $coverageFile.FullName
+          $lineRate = [double]$coverage.coverage.'line-rate'
+          $branchRate = [double]$coverage.coverage.'branch-rate'
+          if ($lineRate -lt 1.0 -or $branchRate -lt 1.0) {
+            throw "Coverage threshold failed. Line rate: $($lineRate * 100)%; Branch rate: $($branchRate * 100)%."
+          }
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: artifacts/coverage-report
+          if-no-files-found: error
+
+      - name: Pack
+        run: dotnet pack Legacy.OpenTelemetry.sln --configuration Release --no-build
+
+      - name: Install .NET Core 2.1 runtime
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
+          Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile $installer
+          & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir (Join-Path $env:RUNNER_TEMP 'dotnet-2.1') -NoPath
+          "DOTNET_ROOT=$(Join-Path $env:RUNNER_TEMP 'dotnet-2.1')" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Run legacy runtime smoke test
+        shell: pwsh
+        run: ./tests/Integration/Run-LegacyRuntimeSmokeTest.ps1
+
+      - name: Run clean package consumer smoke test
+        shell: pwsh
+        run: ./tests/Integration/Run-PackageSmokeTest.ps1
+
+      - name: Upload smoke-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-artifacts
+          path: |
+            artifacts/integration
+            artifacts/dependency-audit
+          if-no-files-found: warn
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/packages/Release/*.nupkg
+          if-no-files-found: error
+
+  collector-integration:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.408
+
+      - name: Install .NET Core 2.1 runtime
+        shell: bash
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --runtime aspnetcore --version 2.1.30 --install-dir "$RUNNER_TEMP/dotnet-2.1" --no-path
+          echo "DOTNET_ROOT=$RUNNER_TEMP/dotnet-2.1" >> "$GITHUB_ENV"
+
+      - name: Restore
+        run: dotnet restore Legacy.OpenTelemetry.sln
+
+      - name: Build legacy sample
+        run: dotnet build samples/Legacy.OpenTelemetry.TestHost/Legacy.OpenTelemetry.TestHost.csproj --configuration Release --no-restore
+
+      - name: Run real collector interoperability test
+        shell: pwsh
+        run: ./tests/Integration/Run-CollectorSmokeTest.ps1
+
+      - name: Upload collector artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collector-integration-artifacts
+          path: artifacts/integration
+          if-no-files-found: warn
