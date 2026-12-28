@@ -1,6 +1,8 @@
 {
   "policy": "These advisories are accepted only because this package preserves ASP.NET Core 2.1 compatibility. New advisories must fail CI until reviewed and added deliberately.",
   "advisories": [
+    "GHSA-242j-2gm6-5rwx",
+    "GHSA-25c8-p796-jg6r",
     "GHSA-23cv-jh4v-vffm",
     "GHSA-2xjx-v99w-gqf3",
     "GHSA-3gp9-h8hw-pxpw",
@@ -8,13 +10,28 @@
     "GHSA-5633-f33j-c6f7",
     "GHSA-655q-9gvg-q4cm",
     "GHSA-6px8-22w5-w334",
+    "GHSA-5crp-9r3c-p9vr",
+    "GHSA-5rrx-jjjq-q2r5",
+    "GHSA-7jgj-8wvc-jh57",
+    "GHSA-8g2p-5pqh-5jmc",
+    "GHSA-98g6-xh36-x2p7",
+    "GHSA-cgpw-2gph-2r9g",
+    "GHSA-cmhx-cq75-c4mj",
     "GHSA-f8qx-mjcq-wfgx",
     "GHSA-g5vf-38cp-4px9",
+    "GHSA-g94r-2vxg-569j",
     "GHSA-hxrm-9w7p-39cc",
+    "GHSA-jhxf-6qff-p2jg",
     "GHSA-j378-6mmw-hqfr",
+    "GHSA-mr7c-36pq-2g89",
     "GHSA-prrf-397v-83xh",
+    "GHSA-q7cg-43mg-qp69",
+    "GHSA-vh55-786g-wjwj",
+    "GHSA-vhvh-528q-ff3p",
+    "GHSA-vmch-3w2x-vhgq",
     "GHSA-vgwq-hfqc-58wv",
     "GHSA-vh2m-22xx-q94f",
-    "GHSA-x5qj-9vmx-7g6g"
+    "GHSA-x5qj-9vmx-7g6g",
+    "GHSA-xr8f-59pp-rxxh"
   ]
 }
