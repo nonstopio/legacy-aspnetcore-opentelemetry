@@ -17,5 +17,12 @@ namespace Legacy.OpenTelemetry
         public bool IsValid => this.Errors.Count == 0;
 
         public IReadOnlyCollection<string> Warnings { get; }
+
+        public ObservabilitySettingsValidationResult WithErrors(IReadOnlyCollection<string> additionalErrors)
+        {
+            var errors = new List<string>(this.Errors);
+            errors.AddRange(additionalErrors);
+            return new ObservabilitySettingsValidationResult(errors, this.Warnings);
+        }
     }
 }

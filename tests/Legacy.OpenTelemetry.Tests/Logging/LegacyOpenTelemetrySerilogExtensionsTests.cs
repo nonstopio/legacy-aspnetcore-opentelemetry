@@ -104,6 +104,19 @@ namespace Legacy.OpenTelemetry.Serilog.Tests
         }
 
         [Fact]
+        public void AddLegacyOpenTelemetry_InvalidScalarConfigurationReturnsUsableConfiguration()
+        {
+            var result = new LoggerConfiguration().AddLegacyOpenTelemetry(CreateConfiguration(
+                ("Observability:ExportEnabled", "not-a-boolean"),
+                ("Observability:LoggingExporter:Period", "abc")));
+
+            using (var logger = result.CreateLogger())
+            {
+                logger.Information("test");
+            }
+        }
+
+        [Fact]
         public void AddLegacyOpenTelemetry_WhenNamesAreMissing_UsesFallbacks()
         {
             var result = new LoggerConfiguration().AddLegacyOpenTelemetry(

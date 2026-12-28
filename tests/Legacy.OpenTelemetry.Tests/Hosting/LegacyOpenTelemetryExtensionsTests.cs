@@ -88,6 +88,28 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
         }
 
         [Fact]
+        public void AddLegacyOpenTelemetry_InvalidConfigurationDisablesExportWithoutThrowing()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:ExportEnabled"] = "not-a-boolean",
+                ["Observability:Tracing:SamplingRatio"] = "not-a-number",
+                ["Observability:TracingExporter:MaxQueueSize"] = "abc",
+                ["Observability:LoggingExporter:Period"] = "abc"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
+
+            using (var provider = services.BuildServiceProvider())
+            {
+                var settings = provider.GetRequiredService<IOptions<ObservabilitySettings>>().Value;
+                Assert.False(settings.ExportEnabled);
+                Assert.False(provider.GetRequiredService<ObservabilitySettingsValidationResult>().IsValid);
+            }
+        }
+
+        [Fact]
         public void AddLegacyOpenTelemetry_AllowsHttpOnlyWithDevelopmentFlag()
         {
             var values = new Dictionary<string, string>

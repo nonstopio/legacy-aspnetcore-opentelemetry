@@ -118,5 +118,5 @@ This option is intended for local collectors only.
 Known sensitive telemetry keys are redacted or omitted before export. Do not
 place credentials in arbitrary log messages or custom telemetry attributes.
 
-The exporter and sink sanitize query strings from exception and HTTP URL
+The trace exporter sanitizes query strings from exception and HTTP URL
 attributes before export. See `SECURITY.md` for the documented limitation.

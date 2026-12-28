@@ -24,10 +24,9 @@ namespace Legacy.OpenTelemetry
             }
 
             var enrichedConfiguration = loggerConfiguration.Enrich.With<ActivityEnricher>();
-            var settings = configuration
-                .GetSection("Observability")
-                .Get<ObservabilitySettings>() ?? new ObservabilitySettings();
-            var validationResult = ObservabilitySettingsValidator.ValidateLogging(settings);
+            var loadResult = ObservabilitySettingsLoader.Load(configuration);
+            var settings = loadResult.Settings;
+            var validationResult = ObservabilitySettingsValidator.ValidateLogging(settings).WithErrors(loadResult.Errors);
             var endpoint = GetEndpoint(environmentName, settings);
 
             if (ShouldSkipExport(settings, endpoint, validationResult))

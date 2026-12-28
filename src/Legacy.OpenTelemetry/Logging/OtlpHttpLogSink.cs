@@ -44,6 +44,7 @@ namespace Legacy.OpenTelemetry
         private readonly string hostId;
         private readonly string deploymentEnvironment;
         private readonly Random jitterRandom = new Random();
+        private readonly object jitterLock = new object();
         private readonly IAsyncPolicy<HttpResponseMessage> retryPolicy;
 
         private static long ToUnixTimeNanoseconds(DateTime utc)
@@ -158,8 +159,16 @@ namespace Legacy.OpenTelemetry
                     (int)response.StatusCode >= 500)
                 .WaitAndRetryAsync(
                     this.maxRetryCount,
-                    attempt => OtlpRetryDelayCalculator.GetDelay(attempt, this.jitterRandom),
+                    this.GetRetryDelay,
                     (outcome, delay, retryAttempt, context) => outcome.Result?.Dispose());
+        }
+
+        private TimeSpan GetRetryDelay(int retryAttempt)
+        {
+            lock (this.jitterLock)
+            {
+                return OtlpRetryDelayCalculator.GetDelay(retryAttempt, this.jitterRandom);
+            }
         }
 
         public long SentEventCount => Interlocked.Read(ref this.sentEventCount);
@@ -256,9 +265,7 @@ namespace Legacy.OpenTelemetry
 
         private static ObservabilitySettings GetSettings(IConfiguration configuration)
         {
-            return configuration
-                .GetSection("Observability")
-                .Get<ObservabilitySettings>() ?? new ObservabilitySettings();
+            return ObservabilitySettingsLoader.Load(configuration).Settings;
         }
 
         private void ApplyHeaders(HttpRequestMessage request)

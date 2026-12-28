@@ -31,13 +31,12 @@ namespace Legacy.OpenTelemetry
 
             var configuration = bootstrap.Configuration;
             var environment = bootstrap.Environment;
-            var settings = configuration
-                .GetSection("Observability")
-                .Get<ObservabilitySettings>() ?? new ObservabilitySettings();
+            var loadResult = ObservabilitySettingsLoader.Load(configuration);
+            var settings = loadResult.Settings;
             var endpoint = GetEndpoint(environment, settings);
-            var validationResult = ObservabilitySettingsValidator.ValidateTracing(settings);
+            var validationResult = ObservabilitySettingsValidator.ValidateTracing(settings).WithErrors(loadResult.Errors);
 
-            services.Configure<ObservabilitySettings>(configuration.GetSection("Observability"));
+            services.AddSingleton<IOptions<ObservabilitySettings>>(Options.Create(settings));
             services.AddSingleton(validationResult);
             services.AddSingleton(bootstrap);
 

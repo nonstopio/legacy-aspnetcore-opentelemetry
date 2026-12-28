@@ -9,6 +9,8 @@ namespace Legacy.OpenTelemetry.Serilog.Tests
     using System.Linq;
     using System.Text;
     using System.Text.Json;
+    using System.Reflection;
+    using System.Collections.Concurrent;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Configuration;
     using Legacy.OpenTelemetry.Tests.Infrastructure;
@@ -18,6 +20,42 @@ namespace Legacy.OpenTelemetry.Serilog.Tests
 
     public sealed class OtlpHttpLogSinkTests
     {
+        [Fact]
+        public void RetryDelay_IsThreadSafeAndPreservesJitterRange()
+        {
+            using (var client = new HttpClient(new RecordingHandler()))
+            using (var sink = CreateSink(client, 0))
+            {
+                var getRetryDelay = typeof(OtlpHttpLogSink).GetMethod(
+                    "GetRetryDelay",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                var delays = new ConcurrentBag<TimeSpan>();
+                var exceptions = new ConcurrentBag<Exception>();
+
+                Parallel.For(0, 5000, i =>
+                {
+                    try
+                    {
+                        delays.Add((TimeSpan)getRetryDelay.Invoke(sink, new object[] { (i % 3) + 1 }));
+                    }
+                    catch (Exception exception)
+                    {
+                        exceptions.Add(exception);
+                    }
+                });
+
+                Assert.Empty(exceptions);
+                Assert.Equal(5000, delays.Count);
+                foreach (var delay in delays)
+                {
+                    Assert.True(
+                        delay.TotalMilliseconds >= 400 && delay.TotalMilliseconds <= 599 ||
+                        delay.TotalMilliseconds >= 800 && delay.TotalMilliseconds <= 999 ||
+                        delay.TotalMilliseconds >= 1600 && delay.TotalMilliseconds <= 1799);
+                }
+            }
+        }
+
         [Fact]
         public void Constructor_RejectsNullHttpDependencies()
         {
