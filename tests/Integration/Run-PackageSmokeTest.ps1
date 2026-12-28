@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$PackageDirectory,
+    [string]$RuntimeRoot = $env:DOTNET_ROOT,
     [switch]$IgnoreFailedSources
 )
 
@@ -44,7 +45,7 @@ try {
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>netcoreapp2.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Legacy.OpenTelemetry" Version="__VERSION__" />
@@ -58,17 +59,24 @@ try {
 using System;
 using Legacy.OpenTelemetry;
 
-var settings = new ObservabilitySettings
+public static class Program
 {
-    ServiceName = "package-smoke"
-};
+    public static void Main()
+    {
+        var settings = new ObservabilitySettings
+        {
+            ServiceName = "package-smoke"
+        };
 
-if (!String.Equals(settings.ServiceName, "package-smoke", StringComparison.Ordinal))
-{
-    throw new InvalidOperationException("The generated consumer could not use Legacy.OpenTelemetry.");
+        if (!String.Equals(settings.ServiceName, "package-smoke", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "The generated consumer could not use Legacy.OpenTelemetry.");
+        }
+
+        Console.WriteLine("Package consumer smoke test passed.");
+    }
 }
-
-Console.WriteLine("Package consumer smoke test passed.");
 '@ | Set-Content -LiteralPath $program -Encoding utf8
 
     $restoreArguments = @(
@@ -90,7 +98,17 @@ Console.WriteLine("Package consumer smoke test passed.");
         throw 'The clean consumer build failed.'
     }
 
-    $output = & dotnet run --project $consumerProject --configuration Release --no-build --no-restore
+    $consumerDll = Join-Path $consumerRoot 'bin\Release\netcoreapp2.1\Consumer.dll'
+    if ([String]::IsNullOrWhiteSpace($RuntimeRoot)) {
+        throw 'RuntimeRoot must point to the installed .NET Core 2.1 runtime.'
+    }
+
+    $runtimeDotnet = Join-Path $RuntimeRoot 'dotnet.exe'
+    if (-not (Test-Path -LiteralPath $runtimeDotnet)) {
+        throw "The .NET Core 2.1 runtime host was not found at '$runtimeDotnet'."
+    }
+
+    $output = & $runtimeDotnet $consumerDll
     if ($LASTEXITCODE -ne 0 -or $output -notmatch 'Package consumer smoke test passed') {
         throw 'The clean consumer execution failed.'
     }

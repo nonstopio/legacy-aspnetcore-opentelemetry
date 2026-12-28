@@ -26,7 +26,7 @@ jobs:
           dotnet-version: 8.0.408
 
       - name: Restore
-        run: dotnet restore Legacy.OpenTelemetry.sln
+        run: dotnet restore Legacy.OpenTelemetry.sln --locked-mode
 
       - name: Audit transitive dependencies
         shell: pwsh
@@ -75,17 +75,17 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP 'dotnet-install.ps1'
-          Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile $installer
-          & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir (Join-Path $env:RUNNER_TEMP 'dotnet-2.1') -NoPath
-          "DOTNET_ROOT=$(Join-Path $env:RUNNER_TEMP 'dotnet-2.1')" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $legacyRuntimeRoot = Join-Path $env:RUNNER_TEMP 'dotnet-2.1'
+          Invoke-WebRequest https://raw.githubusercontent.com/dotnet/install-scripts/1dcf16184e58f1d4f8bbb0f9d34b85f0c439ecdd/src/dotnet-install.ps1 -OutFile $installer
+          & $installer -Runtime aspnetcore -Version 2.1.30 -InstallDir $legacyRuntimeRoot -NoPath
 
       - name: Run legacy runtime smoke test
         shell: pwsh
-        run: ./tests/Integration/Run-LegacyRuntimeSmokeTest.ps1
+        run: ./tests/Integration/Run-LegacyRuntimeSmokeTest.ps1 -RuntimeRoot (Join-Path $env:RUNNER_TEMP 'dotnet-2.1')
 
       - name: Run clean package consumer smoke test
         shell: pwsh
-        run: ./tests/Integration/Run-PackageSmokeTest.ps1
+        run: ./tests/Integration/Run-PackageSmokeTest.ps1 -RuntimeRoot (Join-Path $env:RUNNER_TEMP 'dotnet-2.1')
 
       - name: Upload smoke-test artifacts
         if: always()
@@ -118,15 +118,8 @@ jobs:
         with:
           dotnet-version: 8.0.408
 
-      - name: Install .NET Core 2.1 runtime
-        shell: bash
-        run: |
-          curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
-          bash "$RUNNER_TEMP/dotnet-install.sh" --runtime aspnetcore --version 2.1.30 --install-dir "$RUNNER_TEMP/dotnet-2.1" --no-path
-          echo "DOTNET_ROOT=$RUNNER_TEMP/dotnet-2.1" >> "$GITHUB_ENV"
-
       - name: Restore
-        run: dotnet restore Legacy.OpenTelemetry.sln
+        run: dotnet restore Legacy.OpenTelemetry.sln --locked-mode
 
       - name: Build legacy sample
         run: dotnet build samples/Legacy.OpenTelemetry.TestHost/Legacy.OpenTelemetry.TestHost.csproj --configuration Release --no-restore
