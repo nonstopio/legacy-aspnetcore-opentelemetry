@@ -58,17 +58,24 @@ try {
 using System;
 using Legacy.OpenTelemetry;
 
-var settings = new ObservabilitySettings
+public static class Program
 {
-    ServiceName = "package-smoke"
-};
+    public static void Main()
+    {
+        var settings = new ObservabilitySettings
+        {
+            ServiceName = "package-smoke"
+        };
 
-if (!String.Equals(settings.ServiceName, "package-smoke", StringComparison.Ordinal))
-{
-    throw new InvalidOperationException("The generated consumer could not use Legacy.OpenTelemetry.");
+        if (!String.Equals(settings.ServiceName, "package-smoke", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "The generated consumer could not use Legacy.OpenTelemetry.");
+        }
+
+        Console.WriteLine("Package consumer smoke test passed.");
+    }
 }
-
-Console.WriteLine("Package consumer smoke test passed.");
 '@ | Set-Content -LiteralPath $program -Encoding utf8
 
     $restoreArguments = @(
