@@ -24,7 +24,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Security
 
-- Exporter-boundary URL sanitization for query strings and fragments.
+- Trace exporter URL sanitization for query strings and fragments.
 - Dependency auditing with an explicit reviewed-advisory baseline.
 
 ### Known limitations

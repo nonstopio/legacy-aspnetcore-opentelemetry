@@ -115,8 +115,5 @@ OTLP endpoints must use HTTPS. HTTP is accepted only when
 `AllowInsecureHttp=true` and the application environment is `Development`.
 This option is intended for local collectors only.
 
-Known sensitive telemetry keys are redacted or omitted before export. Do not
-place credentials in arbitrary log messages or custom telemetry attributes.
-
 The trace exporter sanitizes query strings from exception and HTTP URL
 attributes before export. See `SECURITY.md` for the documented limitation.
