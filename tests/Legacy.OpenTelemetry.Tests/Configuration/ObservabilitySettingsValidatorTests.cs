@@ -1,6 +1,5 @@
 namespace Legacy.OpenTelemetry.Core.Tests
 {
-    using System.Linq;
     using Xunit;
 
     public sealed class ObservabilitySettingsValidatorTests
@@ -24,6 +23,41 @@ namespace Legacy.OpenTelemetry.Core.Tests
             Assert.Equal(2, result.Errors.Count);
             Assert.Contains(result.Errors, error => error.Contains("TracingExporter"));
             Assert.Contains(result.Errors, error => error.Contains("LoggingExporter"));
+        }
+
+        [Fact]
+        public void ValidateTracing_NullSettingsReportsTracingExporter()
+        {
+            var result = ObservabilitySettingsValidator.ValidateTracing(null);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, error => error.Contains("TracingExporter must be configured"));
+        }
+
+        [Fact]
+        public void ValidateTracing_MissingTracingSectionReportsError()
+        {
+            var settings = new ObservabilitySettings
+            {
+                Tracing = null
+            };
+
+            var result = ObservabilitySettingsValidator.ValidateTracing(settings);
+
+            Assert.Contains(result.Errors, error => error.Contains("Tracing must be configured"));
+        }
+
+        [Fact]
+        public void ValidateTracing_MissingTracingExporterReportsError()
+        {
+            var settings = new ObservabilitySettings
+            {
+                TracingExporter = null
+            };
+
+            var result = ObservabilitySettingsValidator.ValidateTracing(settings);
+
+            Assert.Contains(result.Errors, error => error.Contains("TracingExporter must be configured"));
         }
 
         [Fact]
@@ -64,6 +98,34 @@ namespace Legacy.OpenTelemetry.Core.Tests
         }
 
         [Fact]
+        public void ValidateTracing_CoversNonPositiveQueueAndTimeoutRelationships()
+        {
+            var settings = new ObservabilitySettings
+            {
+                TracingExporter = new TracingExporter
+                {
+                    MaxQueueSize = 0,
+                    MaxExportBatchSize = 1,
+                    BatchProcessorExportTimeoutMilliseconds = 0,
+                    HttpExportOperationTimeoutMilliseconds = 1
+                }
+            };
+
+            var result = ObservabilitySettingsValidator.ValidateTracing(settings);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, error => error.Contains("MaxQueueSize"));
+            Assert.Contains(result.Errors, error => error.Contains("BatchProcessorExportTimeoutMilliseconds"));
+
+            settings.TracingExporter.HttpExportOperationTimeoutMilliseconds = 0;
+            settings.TracingExporter.BatchProcessorExportTimeoutMilliseconds = 1;
+
+            result = ObservabilitySettingsValidator.ValidateTracing(settings);
+
+            Assert.False(result.IsValid);
+        }
+
+        [Fact]
         public void ValidateLogging_ReportsInvalidValuesAndRelationships()
         {
             var settings = new ObservabilitySettings
@@ -85,6 +147,24 @@ namespace Legacy.OpenTelemetry.Core.Tests
             Assert.Contains(result.Errors, error => error.Contains("MaxRetryCount"));
             Assert.Contains(result.Errors, error => error.Contains("BatchSizeLimit must not exceed"));
             Assert.Contains(result.Errors, error => error.Contains("HttpExportOperationTimeoutMilliseconds"));
+        }
+
+        [Fact]
+        public void ValidateLogging_CoversNonPositiveQueueRelationship()
+        {
+            var settings = new ObservabilitySettings
+            {
+                LoggingExporter = new LoggingExporter
+                {
+                    BatchSizeLimit = 1,
+                    QueueLimit = 0
+                }
+            };
+
+            var result = ObservabilitySettingsValidator.ValidateLogging(settings);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, error => error.Contains("QueueLimit"));
         }
 
         [Fact]

@@ -1,12 +1,12 @@
 namespace Legacy.OpenTelemetry.Serilog.Tests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using Microsoft.Extensions.Configuration;
     using global::Serilog;
     using global::Serilog.Core;
     using global::Serilog.Events;
+    using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics;
     using Xunit;
 
     public sealed class LegacyOpenTelemetrySerilogExtensionsTests
@@ -100,6 +100,19 @@ namespace Legacy.OpenTelemetry.Serilog.Tests
             using (var logger = result.CreateLogger())
             {
                 Assert.NotNull(logger);
+            }
+        }
+
+        [Fact]
+        public void AddLegacyOpenTelemetry_InvalidScalarConfigurationReturnsUsableConfiguration()
+        {
+            var result = new LoggerConfiguration().AddLegacyOpenTelemetry(CreateConfiguration(
+                ("Observability:ExportEnabled", "not-a-boolean"),
+                ("Observability:LoggingExporter:Period", "abc")));
+
+            using (var logger = result.CreateLogger())
+            {
+                logger.Information("test");
             }
         }
 

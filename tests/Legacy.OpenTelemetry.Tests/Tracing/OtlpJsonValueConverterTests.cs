@@ -1,11 +1,11 @@
 namespace Legacy.OpenTelemetry.Exporter.Tests
 {
+    using Legacy.OpenTelemetry.Tests.Infrastructure;
     using System;
     using System.Globalization;
     using System.IO;
     using System.Text;
     using System.Text.Json;
-    using Legacy.OpenTelemetry.Tests.Infrastructure;
     using Xunit;
 
     public sealed class OtlpJsonValueConverterTests

@@ -40,7 +40,18 @@ namespace Legacy.OpenTelemetry
             ICollection<string> warnings)
         {
 
-            if (settings?.TracingExporter == null)
+            if (settings == null)
+            {
+                errors.Add("Observability:TracingExporter must be configured.");
+                return;
+            }
+
+            if (settings.Tracing == null)
+            {
+                errors.Add("Observability:Tracing must be configured.");
+            }
+
+            if (settings.TracingExporter == null)
             {
                 errors.Add("Observability:TracingExporter must be configured.");
             }

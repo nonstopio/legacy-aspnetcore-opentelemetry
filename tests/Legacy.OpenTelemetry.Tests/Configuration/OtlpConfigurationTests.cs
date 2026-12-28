@@ -1,7 +1,7 @@
 namespace Legacy.OpenTelemetry.Core.Tests
 {
-    using Xunit;
     using System;
+    using Xunit;
 
     public sealed class OtlpConfigurationTests
     {
@@ -65,6 +65,25 @@ namespace Legacy.OpenTelemetry.Core.Tests
             var header = Assert.Single(headers);
             Assert.Equal("X-A", header.Key);
             Assert.Equal("good", header.Value);
+        }
+
+        [Fact]
+        public void ParseHeaders_RejectsWhitespaceHeaderName()
+        {
+            var headers = OtlpConfiguration.ParseHeaders("   =value,X-A=good");
+
+            var header = Assert.Single(headers);
+            Assert.Equal("X-A", header.Key);
+            Assert.Equal("good", header.Value);
+        }
+
+        [Fact]
+        public void ParseHeaders_RejectsControlCharactersInHeaderName()
+        {
+            var headers = OtlpConfiguration.ParseHeaders("X" + '\r' + "Y=bad,X-A=good");
+
+            var header = Assert.Single(headers);
+            Assert.Equal("X-A", header.Key);
         }
 
         [Fact]

@@ -1,17 +1,16 @@
 namespace Legacy.OpenTelemetry
 {
+    using global::OpenTelemetry.Resources;
+    using global::OpenTelemetry.Trace;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Net.Http;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
-    using global::OpenTelemetry.Resources;
-    using global::OpenTelemetry.Trace;
 
     public static class LegacyOpenTelemetryExtensions
     {
@@ -31,13 +30,12 @@ namespace Legacy.OpenTelemetry
 
             var configuration = bootstrap.Configuration;
             var environment = bootstrap.Environment;
-            var settings = configuration
-                .GetSection("Observability")
-                .Get<ObservabilitySettings>() ?? new ObservabilitySettings();
+            var loadResult = ObservabilitySettingsLoader.Load(configuration);
+            var settings = loadResult.Settings;
             var endpoint = GetEndpoint(environment, settings);
-            var validationResult = ObservabilitySettingsValidator.ValidateTracing(settings);
+            var validationResult = ObservabilitySettingsValidator.ValidateTracing(settings).WithErrors(loadResult.Errors);
 
-            services.Configure<ObservabilitySettings>(configuration.GetSection("Observability"));
+            services.AddSingleton<IOptions<ObservabilitySettings>>(Options.Create(settings));
             services.AddSingleton(validationResult);
             services.AddSingleton(bootstrap);
 

@@ -29,7 +29,7 @@ trace exporter removes `url.query` and strips query strings and fragments from
 This is a defense at the exporter boundary, not an upgrade of the affected
 dependency. NuGet will therefore continue to report the upstream advisory. It
 also cannot sanitize query data that an application writes into unrelated custom
-attributes or log messages.
+trace attributes.
 
 The underlying `Activity` remains unchanged in memory. Applications must not
 register another trace exporter unless that exporter independently removes the

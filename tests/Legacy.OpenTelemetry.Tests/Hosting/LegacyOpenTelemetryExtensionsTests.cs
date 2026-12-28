@@ -1,10 +1,6 @@
 namespace Legacy.OpenTelemetry.AspNetCore.Tests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Threading;
+    using global::OpenTelemetry.Trace;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -13,7 +9,10 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using global::OpenTelemetry.Trace;
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading;
     using Xunit;
 
     public sealed class LegacyOpenTelemetryExtensionsTests
@@ -84,6 +83,28 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
             using (var provider = services.BuildServiceProvider())
             {
                 Assert.NotNull(provider.GetRequiredService<ObservabilitySettingsValidationResult>());
+            }
+        }
+
+        [Fact]
+        public void AddLegacyOpenTelemetry_InvalidConfigurationDisablesExportWithoutThrowing()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:ExportEnabled"] = "not-a-boolean",
+                ["Observability:Tracing:SamplingRatio"] = "not-a-number",
+                ["Observability:TracingExporter:MaxQueueSize"] = "abc",
+                ["Observability:LoggingExporter:Period"] = "abc"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
+
+            using (var provider = services.BuildServiceProvider())
+            {
+                var settings = provider.GetRequiredService<IOptions<ObservabilitySettings>>().Value;
+                Assert.False(settings.ExportEnabled);
+                Assert.False(provider.GetRequiredService<ObservabilitySettingsValidationResult>().IsValid);
             }
         }
 
@@ -165,6 +186,42 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
             var services = new ServiceCollection();
 
             services.AddLegacyOpenTelemetry(CreateBootstrap(configuration, environmentName));
+
+            using (var provider = services.BuildServiceProvider())
+            using (var tracerProvider = provider.GetRequiredService<TracerProvider>())
+            {
+                Assert.NotNull(tracerProvider);
+            }
+        }
+
+        [Fact]
+        public void AddLegacyOpenTelemetry_EnabledExportWithoutEndpointSkipsExporter()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:ExportEnabled"] = "true"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
+
+            using (var provider = services.BuildServiceProvider())
+            using (var tracerProvider = provider.GetRequiredService<TracerProvider>())
+            {
+                Assert.NotNull(tracerProvider);
+            }
+        }
+
+        [Fact]
+        public void AddLegacyOpenTelemetry_DisabledExportWithEndpointSkipsExporter()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:Otlp:Endpoint"] = "https://collector.example"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
 
             using (var provider = services.BuildServiceProvider())
             using (var tracerProvider = provider.GetRequiredService<TracerProvider>())

@@ -1,5 +1,11 @@
 namespace Legacy.OpenTelemetry
 {
+    using global::OpenTelemetry;
+    using Microsoft.Extensions.Configuration;
+    using Polly;
+    using Serilog.Debugging;
+    using Serilog.Events;
+    using Serilog.Sinks.PeriodicBatching;
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
@@ -12,12 +18,6 @@ namespace Legacy.OpenTelemetry
     using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
-    using global::OpenTelemetry;
-    using Polly;
-    using Serilog.Debugging;
-    using Serilog.Events;
-    using Serilog.Sinks.PeriodicBatching;
 
     // Vendor-agnostic OTLP/HTTP JSON log sink.
     // Sends logs directly using an injected HttpClient.
@@ -44,6 +44,7 @@ namespace Legacy.OpenTelemetry
         private readonly string hostId;
         private readonly string deploymentEnvironment;
         private readonly Random jitterRandom = new Random();
+        private readonly object jitterLock = new object();
         private readonly IAsyncPolicy<HttpResponseMessage> retryPolicy;
 
         private static long ToUnixTimeNanoseconds(DateTime utc)
@@ -158,8 +159,16 @@ namespace Legacy.OpenTelemetry
                     (int)response.StatusCode >= 500)
                 .WaitAndRetryAsync(
                     this.maxRetryCount,
-                    attempt => OtlpRetryDelayCalculator.GetDelay(attempt, this.jitterRandom),
+                    this.GetRetryDelay,
                     (outcome, delay, retryAttempt, context) => outcome.Result?.Dispose());
+        }
+
+        private TimeSpan GetRetryDelay(int retryAttempt)
+        {
+            lock (this.jitterLock)
+            {
+                return OtlpRetryDelayCalculator.GetDelay(retryAttempt, this.jitterRandom);
+            }
         }
 
         public long SentEventCount => Interlocked.Read(ref this.sentEventCount);
@@ -256,9 +265,7 @@ namespace Legacy.OpenTelemetry
 
         private static ObservabilitySettings GetSettings(IConfiguration configuration)
         {
-            return configuration
-                .GetSection("Observability")
-                .Get<ObservabilitySettings>() ?? new ObservabilitySettings();
+            return ObservabilitySettingsLoader.Load(configuration).Settings;
         }
 
         private void ApplyHeaders(HttpRequestMessage request)

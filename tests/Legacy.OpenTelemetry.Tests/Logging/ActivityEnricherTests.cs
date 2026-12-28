@@ -1,10 +1,10 @@
 namespace Legacy.OpenTelemetry.Serilog.Tests
 {
-    using System;
-    using System.Diagnostics;
     using global::Serilog.Core;
     using global::Serilog.Events;
     using global::Serilog.Parsing;
+    using System;
+    using System.Diagnostics;
     using Xunit;
 
     public sealed class ActivityEnricherTests

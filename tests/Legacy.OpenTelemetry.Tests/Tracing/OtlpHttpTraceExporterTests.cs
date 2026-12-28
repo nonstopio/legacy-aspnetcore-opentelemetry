@@ -1,23 +1,59 @@
 namespace Legacy.OpenTelemetry.Exporter.Tests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.Text;
-    using System.Net;
-    using System.Net.Http;
-    using System.Reflection;
-    using System.Linq;
-    using System.Text.Json;
-    using System.Threading.Tasks;
-    using Microsoft.Extensions.Configuration;
     using global::OpenTelemetry;
     using global::OpenTelemetry.Trace;
     using Legacy.OpenTelemetry.Tests.Infrastructure;
+    using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Reflection;
+    using System.Text;
+    using System.Text.Json;
+    using System.Threading.Tasks;
     using Xunit;
 
     public sealed class OtlpHttpTraceExporterTests
     {
+        [Fact]
+        public void RetryDelay_IsThreadSafeAndPreservesJitterRange()
+        {
+            using (var exporter = CreateExporter())
+            {
+                var getRetryDelay = typeof(OtlpHttpTraceExporter).GetMethod(
+                    "GetRetryDelay",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                var delays = new ConcurrentBag<TimeSpan>();
+                var exceptions = new ConcurrentBag<Exception>();
+
+                Parallel.For(0, 5000, i =>
+                {
+                    try
+                    {
+                        delays.Add((TimeSpan)getRetryDelay.Invoke(exporter, new object[] { (i % 3) + 1 }));
+                    }
+                    catch (Exception exception)
+                    {
+                        exceptions.Add(exception);
+                    }
+                });
+
+                Assert.Empty(exceptions);
+                Assert.Equal(5000, delays.Count);
+                foreach (var delay in delays)
+                {
+                    Assert.True(
+                        delay.TotalMilliseconds >= 400 && delay.TotalMilliseconds <= 599 ||
+                        delay.TotalMilliseconds >= 800 && delay.TotalMilliseconds <= 999 ||
+                        delay.TotalMilliseconds >= 1600 && delay.TotalMilliseconds <= 1799);
+                }
+            }
+        }
+
         [Fact]
         public void BuildPayload_RemovesSensitiveQueryData()
         {
