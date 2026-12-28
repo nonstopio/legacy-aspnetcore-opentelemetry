@@ -195,6 +195,42 @@ namespace Legacy.OpenTelemetry.AspNetCore.Tests
         }
 
         [Fact]
+        public void AddLegacyOpenTelemetry_EnabledExportWithoutEndpointSkipsExporter()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:ExportEnabled"] = "true"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
+
+            using (var provider = services.BuildServiceProvider())
+            using (var tracerProvider = provider.GetRequiredService<TracerProvider>())
+            {
+                Assert.NotNull(tracerProvider);
+            }
+        }
+
+        [Fact]
+        public void AddLegacyOpenTelemetry_DisabledExportWithEndpointSkipsExporter()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+            {
+                ["Observability:Otlp:Endpoint"] = "https://collector.example"
+            }).Build();
+            var services = new ServiceCollection();
+
+            services.AddLegacyOpenTelemetry(CreateBootstrap(configuration));
+
+            using (var provider = services.BuildServiceProvider())
+            using (var tracerProvider = provider.GetRequiredService<TracerProvider>())
+            {
+                Assert.NotNull(tracerProvider);
+            }
+        }
+
+        [Fact]
         public void AddLegacyOpenTelemetry_UsesFallbackServiceName()
         {
             var values = new Dictionary<string, string>

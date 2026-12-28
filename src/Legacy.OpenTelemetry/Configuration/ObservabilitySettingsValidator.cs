@@ -42,10 +42,7 @@ namespace Legacy.OpenTelemetry
 
             if (settings == null)
             {
-                if (settings?.TracingExporter == null)
-                {
-                    errors.Add("Observability:TracingExporter must be configured.");
-                }
+                errors.Add("Observability:TracingExporter must be configured.");
                 return;
             }
 

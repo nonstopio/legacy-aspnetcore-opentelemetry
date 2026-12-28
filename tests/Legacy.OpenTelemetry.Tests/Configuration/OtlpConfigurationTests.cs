@@ -68,6 +68,25 @@ namespace Legacy.OpenTelemetry.Core.Tests
         }
 
         [Fact]
+        public void ParseHeaders_RejectsWhitespaceHeaderName()
+        {
+            var headers = OtlpConfiguration.ParseHeaders("   =value,X-A=good");
+
+            var header = Assert.Single(headers);
+            Assert.Equal("X-A", header.Key);
+            Assert.Equal("good", header.Value);
+        }
+
+        [Fact]
+        public void ParseHeaders_RejectsControlCharactersInHeaderName()
+        {
+            var headers = OtlpConfiguration.ParseHeaders("X" + '\r' + "Y=bad,X-A=good");
+
+            var header = Assert.Single(headers);
+            Assert.Equal("X-A", header.Key);
+        }
+
+        [Fact]
         public void TryParseEndpoint_RejectsHttpByDefault()
         {
             Assert.Null(OtlpConfiguration.TryParseEndpoint("http://localhost:4318"));
