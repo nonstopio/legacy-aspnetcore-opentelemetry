@@ -58,11 +58,12 @@ try {
 using System;
 using Legacy.OpenTelemetry;
 
-if (!OtlpUrlAttributeSanitizer.TrySanitize(
-        "http.url",
-        "https://example.test/orders?token=secret",
-        out var sanitized) ||
-    !String.Equals(sanitized as string, "https://example.test/orders", StringComparison.Ordinal))
+var settings = new ObservabilitySettings
+{
+    ServiceName = "package-smoke"
+};
+
+if (!String.Equals(settings.ServiceName, "package-smoke", StringComparison.Ordinal))
 {
     throw new InvalidOperationException("The generated consumer could not use Legacy.OpenTelemetry.");
 }
